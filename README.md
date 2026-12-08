@@ -169,7 +169,7 @@ python3 scripts/shots.py        # -> screenshots/{board,detail,filtered}.png
    Catat commit SHA (40 karakter) dari `git rev-parse HEAD`.
    Ganti `OWNER`/`REPO` pada badge di atas README ini dengan owner/nama repo
    yang sebenarnya, lalu commit lagi (amend) sebelum submit — check
-   `repo_readme` menolak placeholder seperti `{owner}`.
+   `repo_readme` menolak placeholder seperti `Al920625`.
    Set juga GitHub About repo: website `https://make.fun/bounty/token-radar-01`
    dan topic `makefun` (check `repo_about`; bisa via
    `gh repo edit <owner>/<repo> --homepage https://make.fun/bounty/token-radar-01 --add-topic makefun`
