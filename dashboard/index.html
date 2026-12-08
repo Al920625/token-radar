@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">make.fun bounty · token-radar-01 · $1,325 USDC</div>
+    <h1>Token Launch <span>Radar</span></h1>
+    <p class="sub">Every protocol DefiLlama tracks that still has <b>no token</b> — ranked by what its
+    launch would be worth. Implied value comes from a log–log comps curve fitted on the
+    protocols that already trade; launch odds come from the snapshot's own age × category
+    cohorts. <b>P(5x · 30d)</b> is the model's estimate that the protocol launches a token
+    within 30 days <i>and</i> that token trades at ≥5× its implied launch value within
+    30 days of launch. It is a model estimate, not a prediction — most candidates never launch.</p>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <section>
+    <h2>Top 5x bets</h2>
+    <p class="hint">Highest P(5x · 30d) on the board. High probability here still means a small
+    absolute chance — a 5x in 30 days needs a launch <i>and</i> a 5x move.</p>
+    <div class="cards" id="top5x"></div>
+  </section>
+
+  <section>
+    <h2>Why the numbers look like this</h2>
+    <p class="hint">Two charts, both computed from the snapshot itself — no hardcoded prices.</p>
+    <div class="charts">
+      <div class="chartbox"><h3>TVL vs market cap — live-token comps (log–log)</h3>
+        <p>Teal dots: protocols that already trade. Dashed line: the fitted curve
+        <span id="fitlabel"></span>. Amber diamonds: top-15 pre-token implied values.</p>
+        <div id="scatter"></div></div>
+      <div class="chartbox"><h3>Median mcap / TVL by category</h3>
+        <p>What a launched token of each kind tends to be worth per dollar of TVL.</p>
+        <div id="catbars"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The board</h2>
+    <p class="hint">Click any row for the detail view: model breakdown, comparables and a
+    6-step farm plan with costs and timings. Deep links: <code>#detail=&lt;slug&gt;</code>,
+    <code>#filter=category:&lt;name&gt;</code> or <code>chain:&lt;name&gt;</code>,
+    <code>#sort=&lt;field&gt;</code>.</p>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search name, slug or category…">
+      <select id="cat"><option value="">All categories</option></select>
+      <select id="chain"><option value="">All chains</option></select>
+      <select id="minTvl">
+        <option value="0">Any TVL</option><option value="10000000">TVL ≥ $10M</option>
+        <option value="50000000">TVL ≥ $50M (watchlist)</option><option value="100000000">TVL ≥ $100M</option>
+        <option value="500000000">TVL ≥ $500M</option>
+      </select>
+      <select id="sort">
+        <option value="expected_value">Sort: Radar score (expected value)</option>
+        <option value="p_5x_30d">Sort: P(5x · 30d)</option>
+        <option value="implied_value">Sort: Implied value</option>
+        <option value="launch_odds">Sort: Launch odds</option>
+        <option value="tvl">Sort: TVL</option>
+      </select>
+      <label><input type="checkbox" id="watch"> Watchlist only</label>
+    </div>
+    <div class="count" id="count"></div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+        <th data-k="tvl">TVL</th><th data-k="tvl_change_7d">7d</th><th data-k="implied_value">Implied</th>
+        <th data-k="expected_value">Expected</th><th data-k="launch_odds">Launch odds</th>
+        <th data-k="p_5x_30d">P(5x · 30d)</th><th>Score</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Already trading — the comps</h2>
+    <p class="hint">The 30 largest live-token protocols by market cap. They are the comparables
+    the curve is fitted on; they are not launch candidates.</p>
+    <div class="count" id="livecount"></div>
+    <div style="overflow-x:auto">
+    <table><thead><tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th><th>mcap / TVL</th></tr></thead>
+    <tbody id="live"></tbody></table>
+    </div>
+  </section>
+
+  <div class="note" id="datanote"></div>
+
+  <footer>
+    <b>Method — model “radar-6”.</b>
+    <code>implied = exp(a + b·ln(TVL)) × catAdj × growth × maturity × breadth</code>, with
+    <code>a, b</code> fitted by least squares on live-token protocols in the snapshot;
+    <code>catAdj = √(category median mcap/TVL ÷ global median)</code>;
+    growth asymmetric on 7-day TVL change; maturity rewards a long record with no token;
+    breadth rewards extra chains. <code>launch_odds</code> is the empirical token rate of
+    the protocol's age bucket, adjusted by its category's token rate (shrunk to the global
+    rate). <code>expected = implied × launch_odds</code> is the radar score (the dashboard's default sort). The board's <code>rank</code> follows implied value, rank 1 the most valuable protocol, as the bounty's gate requires.
+    <code>P(5x · 30d) = (1 − (1 − launch_odds)^(30/365)) × (1 − Φ((ln 5 − 0.15)/1.15)) × growthAdj</code>.
+    Excluded: exchanges, and wrapped / staked / versioned products of tokens that already
+    trade (by parent protocol and by name pattern). Farm plans are generic per-category
+    playbooks with estimated gas + time, not personalised advice. <b>Not financial advice.
+    Nothing here claims a token will launch.</b><br><br>
+    Built for make.fun bounty token-radar-01 (make.fun/bounty/token-radar-01)
+    · $1,325 USDC (1st $1,000 · 2nd–5th $50 · 6th–10th $25) · ends Mon 14 Dec 2026 17:00 WIB.
+    Run it yourself: <code>node main.ts --input &lt;snapshot.json&gt;</code> (Node 22.18+, stdlib only).
+  </footer>
+</div>
+
+<div id="detail"><div class="sheet" id="sheet"></div></div>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

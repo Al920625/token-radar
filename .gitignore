@@ -1,0 +1,5 @@
+*.tar.gz
+.DS_Store
+node_modules/
+out/
+data/sample-snapshot.json
